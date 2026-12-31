@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>PromptParcel · Pack code into a token budget</title>
+    <meta
+      name="description"
+      content="Turn local source files into whole-file Markdown bundles with an o200k_base or byte budget. Preview, copy and download. No API keys or uploads."
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; worker-src blob:; connect-src 'none'; img-src 'self' data:; form-action 'none'; base-uri 'none'"
+    />
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="engine.js"></script>
+    <script defer src="demo.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+      <defs>
+        <symbol id="i-folder" viewBox="0 0 24 24">
+          <path
+            d="M2 6a2 2 0 0 1 2-2h5l2.5 3H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zM2 10h20"
+          />
+        </symbol>
+        <symbol id="i-add" viewBox="0 0 24 24">
+          <path d="M12 5v14M5 12h14" />
+        </symbol>
+        <symbol id="i-copy" viewBox="0 0 24 24">
+          <rect x="8" y="8" width="13" height="13" rx="2" />
+          <path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1" />
+        </symbol>
+        <symbol id="i-export" viewBox="0 0 24 24">
+          <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" />
+        </symbol>
+        <symbol id="i-star" viewBox="0 0 24 24">
+          <path d="m12 2 3 6.4 7 1-5 5 .9 7L12 18l-6 3.4 1-7-5-5 7-1z" />
+        </symbol>
+        <symbol id="i-lock" viewBox="0 0 24 24">
+          <rect x="5" y="10" width="14" height="11" rx="3" />
+          <path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3" />
+        </symbol>
+        <symbol id="i-pin" viewBox="0 0 24 24">
+          <path d="m15 3 6 6-4 1-5 6-4-4 6-5zM6 10l8 8m-4-4-7 7" />
+        </symbol>
+        <symbol id="i-search" viewBox="0 0 24 24">
+          <circle cx="10" cy="10" r="6.5" />
+          <path d="m15 15 6 6" />
+        </symbol>
+        <symbol id="i-next" viewBox="0 0 24 24">
+          <path d="m9 6 6 6-6 6" />
+        </symbol>
+        <symbol id="i-help" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9.5" />
+          <path
+            d="M9.5 9a2.6 2.6 0 1 1 4 2.2c-1.2.8-1.5 1.4-1.5 2.3M12 17h.01"
+          />
+        </symbol>
+        <symbol id="i-reset" viewBox="0 0 24 24">
+          <path d="M3 4v6h6M4 9a8.5 8.5 0 1 1 .2 7" />
+        </symbol>
+        <symbol id="i-menu" viewBox="0 0 24 24">
+          <path d="M4 5h16M7 12h10m-7 7h4" />
+        </symbol>
+        <symbol id="i-open" viewBox="0 0 24 24">
+          <path d="M9 3H3v6m18 0V3h-6M3 15v6h6m6 0h6v-6" />
+        </symbol>
+      </defs>
+    </svg>
+    <header>
+      <nav class="wrap">
+        <a class="brand" href="./"
+          ><img src="mark.svg" width="38" height="38" alt="" />PromptParcel</a
+        >
+        <span class="local"
+          ><svg><use href="#i-lock" /></svg
+          ><span data-t="privacy">Runs locally</span></span
+        >
+        <button id="language">中文</button
+        ><button id="help">
+          <svg><use href="#i-help" /></svg
+          ><span data-t="guide">Quick guide</span>
+        </button>
+        <a
+          class="line"
+          href="https://github.com/p1z2h3H/promptparcel"
+          target="_blank"
+          rel="noopener"
+          ><svg><use href="#i-star" /></svg>GitHub</a
+        >
+      </nav>
+    </header>
+    <main class="wrap">
+      <div class="intro">
+        <div>
+          <h1 data-t="heading">Pack code for your next prompt.</h1>
+          <p data-t="sub">
+            Choose files, set a budget and export whole-file Markdown bundles.
+          </p>
+        </div>
+        <div class="buttons">
+          <button class="line" id="add">
+            <svg><use href="#i-add" /></svg><span data-t="add">Add files</span>
+          </button>
+          <button class="primary" id="open">
+            <svg><use href="#i-folder" /></svg
+            ><span data-t="open">Open folder</span>
+          </button>
+          <input hidden multiple type="file" id="files" />
+          <input hidden multiple type="file" id="folder" webkitdirectory />
+        </div>
+      </div>
+      <div class="workspace">
+        <section class="sources card">
+          <div class="row title">
+            <h2 data-t="source">Source files</h2>
+            <span id="project"></span
+            ><button id="reset" class="muted">
+              <svg><use href="#i-reset" /></svg><span data-t="demo">Demo</span>
+            </button>
+            <button id="clear" class="muted" data-t="clear">Clear</button>
+          </div>
+          <div class="toolbar">
+            <label class="search"
+              ><svg><use href="#i-search" /></svg
+              ><input
+                type="search"
+                id="query"
+                placeholder="Filter by name or path"
+                aria-label="Filter files"
+                autocomplete="off"
+            /></label>
+            <select id="sort" aria-label="Packing order">
+              <option value="default" data-t="order">Import order</option>
+              <option value="small" data-t="small">Smallest first</option>
+              <option value="big" data-t="big">Largest first</option>
+              <option value="name" data-t="name">A → Z</option>
+            </select>
+          </div>
+          <div class="listHead">
+            <input
+              type="checkbox"
+              id="all"
+              aria-label="Select filtered files"
+            />
+            <button class="subtle" id="fileFilter">
+              <span id="selected"></span><svg><use href="#i-menu" /></svg>
+            </button>
+            <span id="metric"></span
+            ><span class="pinlabel"
+              ><svg><use href="#i-pin" /></svg
+            ></span>
+          </div>
+          <div id="list"></div>
+          <div class="sourceFoot">
+            <button id="excluded"></button>
+            <span id="dropInfo" data-t="drop">Drop files anywhere</span>
+          </div>
+        </section>
+        <div class="right">
+          <section class="meter">
+            <div class="row">
+              <h2 data-t="budget">Part budget</h2>
+              <div class="measure">
+                <input
+                  id="cap"
+                  type="number"
+                  inputmode="numeric"
+                  min="1"
+                  max="100000000"
+                  value="800"
+                  aria-label="Budget per part"
+                />
+                <select id="unit" aria-label="Budget unit">
+                  <option value="tokens" data-t="tokens">Tokens</option>
+                  <option value="bytes" data-t="bytes">Bytes</option>
+                </select>
+              </div>
+            </div>
+            <div class="numbers">
+              <strong id="used">0</strong><span id="ratio"></span
+              ><span id="available"></span>
+            </div>
+            <div id="bar" aria-label="Part size by file"></div>
+            <div class="legend" id="legend"></div>
+            <div class="mode">
+              <label
+                ><input type="checkbox" id="split" role="switch" checked /><span
+                  data-t="split"
+                  >Split into parts</span
+                ></label
+              >
+              <span id="counter"></span>
+            </div>
+          </section>
+          <section class="preview card">
+            <div class="row">
+              <h2 data-t="preview">Preview</h2>
+              <div class="navigator">
+                <button id="prev" aria-label="Previous part">
+                  <svg><use href="#i-next" /></svg></button
+                ><span id="part" aria-live="polite"></span
+                ><button id="next" aria-label="Next part">
+                  <svg><use href="#i-next" /></svg>
+                </button>
+              </div>
+              <button id="expand" aria-label="Full preview">
+                <svg><use href="#i-open" /></svg>
+              </button>
+            </div>
+            <div id="notice" hidden role="status"></div>
+            <pre id="text" tabindex="0"></pre>
+            <div class="exports">
+              <button id="md" class="muted">
+                <svg><use href="#i-export" /></svg>.md
+              </button>
+              <button id="zip" class="line">
+                <svg><use href="#i-export" /></svg
+                ><span data-t="zip">Export ZIP</span>
+              </button>
+              <button id="copy" class="primary">
+                <svg><use href="#i-copy" /></svg
+                ><span data-t="copy">Copy part</span>
+              </button>
+            </div>
+          </section>
+        </div>
+      </div>
+      <footer>
+        <span data-t="review"
+          >Review each part before sharing. Secret filters are best
+          effort.</span
+        ><a href="THIRD_PARTY.txt" data-t="licenses">Third-party licenses</a
+        ><a href="https://github.com/p1z2h3H/promptparcel#cli" data-t="terminal"
+          >Python CLI ↗</a
+        >
+      </footer>
+    </main>
+    <dialog id="dialog">
+      <div class="row">
+        <h2 id="dialogTitle"></h2>
+        <button id="close" aria-label="Close">×</button>
+      </div>
+      <div id="dialogContent"></div>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+    <div id="drag" hidden><b data-t="drop">Drop files anywhere</b></div>
+    <noscript>Enable JavaScript or run the Python CLI.</noscript>
+  </body>
+</html>
