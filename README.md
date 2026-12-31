@@ -4,7 +4,12 @@
 
 [Open the live demo](https://p1z2h3h.github.io/promptparcel/) · [中文版](README.zh-CN.md) · [Download offline](https://github.com/p1z2h3H/promptparcel/releases/latest) · [Tests](https://github.com/p1z2h3H/promptparcel/actions/workflows/test.yml)
 
-[![PromptParcel packing a TypeScript project into two Markdown parts with 703 of 800 tokens used in the first part](assets/preview.png)](https://p1z2h3h.github.io/promptparcel/)
+<a href="https://p1z2h3h.github.io/promptparcel/">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/preview.png">
+    <img src="assets/demo.gif" alt="PromptParcel packing a TypeScript project into two Markdown parts with 703 of 800 tokens used in the first part" width="100%">
+  </picture>
+</a>
 
 You want an LLM to review a change across several files. You have room for 8,000 input tokens. Which files fit, and what will the model actually see?
 

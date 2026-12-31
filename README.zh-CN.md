@@ -4,7 +4,7 @@
 
 [在线体验](https://p1z2h3h.github.io/promptparcel/?lang=zh) · [English](README.md) · [下载离线版](https://github.com/p1z2h3H/promptparcel/releases/latest) · [测试记录](https://github.com/p1z2h3H/promptparcel/actions/workflows/test.yml)
 
-[![PromptParcel 对 TypeScript 示例项目进行分包，第一份使用 703 个 token](assets/preview.png)](https://p1z2h3h.github.io/promptparcel/?lang=zh)
+[![PromptParcel 对 TypeScript 示例项目进行分包，第一份使用 703 个 token](assets/preview.zh-CN.png)](https://p1z2h3h.github.io/promptparcel/?lang=zh)
 
 想让大模型检查这次代码改动，只剩 8,000 个输入 token。哪些文件能放进去？会不会在函数中间截断？PromptParcel 会计算包含路径、标题、代码围栏和分隔符的最终文本，按完整文件分包。单个文件超出预算时会显示原因，继续尝试后面的文件。
 
