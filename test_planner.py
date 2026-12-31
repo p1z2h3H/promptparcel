@@ -124,6 +124,39 @@ class TestPlanning(unittest.TestCase):
         self.assertNotIn(b"two.txt", result.stdout)
 
     @unittest.skipUnless(shutil.which("git"), "Git required")
+    def test_previous_outputs_are_not_repacked_in_git_modes(self):
+        def git(*args):
+            subprocess.run(["git", *args], cwd=self.root, check=True, capture_output=True)
+
+        git("init", "-q")
+        self.assertEqual(self.cli("--parts", "bundles", "one.py").returncode, 0)
+        (self.root / "bundles" / "note.md").write_text("keep this")
+        (self.root / "part-001.md").write_text("not generated")
+        (self.root / "manifest.json").write_text('{"name":"unrelated"}')
+        git("add", ".")
+        git("-c", "user.name=Example", "-c", "user.email=a@example.invalid", "commit", "-m", "base")
+        result = self.cli("--git", "--plan")
+        files = {row["path"]: row["status"] for row in json.loads(result.stdout)["files"]}
+        for name in ("bundles/manifest.json", "bundles/part-001.md"):
+            self.assertEqual(files[name], "previous")
+        for name in ("part-001.md", "manifest.json", "bundles/note.md"):
+            self.assertEqual(files[name], "included")
+        (self.root / "bundles" / "part-001.md").write_text("changed export")
+        changed = self.cli("--changed", "HEAD", "--plan")
+        self.assertEqual(changed.returncode, 1)
+        self.assertEqual(json.loads(changed.stdout)["files"][0]["status"], "previous")
+        self.assertIn(b"changed export", self.cli("bundles/part-001.md").stdout)
+
+    @unittest.skipIf(os.name == "nt", "Symlinks require separate permission on Windows")
+    def test_prior_export_check_does_not_follow_manifest_links(self):
+        (self.root / "manifest.json").symlink_to(self.one)
+        part = self.root / "part-001.md"
+        part.write_text("ordinary")
+        self.one.write_text('{"generator":"PromptParcel","parts":[1]}')
+        report, _ = plan([part], 500, self.root, skip_exports=True)
+        self.assertEqual(report["files"][0]["status"], "included")
+
+    @unittest.skipUnless(shutil.which("git"), "Git required")
     def test_changed(self):
         def git(*args):
             subprocess.run(["git", *args], cwd=self.root, check=True, capture_output=True)

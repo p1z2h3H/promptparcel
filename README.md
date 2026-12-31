@@ -63,6 +63,8 @@ promptparcel --strict --tokens 4000 README.md src/main.py
 | `--plan` | Print JSON counts, names and skip reasons only. Combine with `--parts` to simulate splitting. |
 | `--strict` | Withhold Markdown if any input is skipped. |
 
+Git modes skip earlier PromptParcel `part-*.md` files and their `manifest.json` when the sibling manifest identifies a PromptParcel export (up to 1 MB). This also works when only the part changed. Check `--plan` for the `previous` reason. Pass a file explicitly to include it intentionally.
+
 Success returns **0**. Empty results or strict failures return **1**. Invalid arguments and operational errors return **2**. Diagnostics go to stderr. Redirect stdout to a new path outside the input list. Shell redirection can truncate an existing file before Python starts.
 
 ## What counts toward the budget?

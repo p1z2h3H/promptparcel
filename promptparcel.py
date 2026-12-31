@@ -125,7 +125,34 @@ def tracked(changed=None):
     return [Path(os.fsdecode(raw)) for raw in data.split(b"\0") if raw]
 
 
-def read_file(path, root, seen, maximum):
+def previous_export(path, manifests):
+    """Identify our own parts even if only the part changed since the Git revision."""
+    if path.name != "manifest.json" and not re.fullmatch(r"part-[0-9]+\.md", path.name):
+        return False
+    manifest = path.with_name("manifest.json")
+    if manifest not in manifests:
+        manifests[manifest] = False
+        try:
+            # path.parent is already resolved and inside the project.
+            if manifest.is_symlink() or not manifest.is_file() or manifest.resolve() != manifest:
+                return False
+            with manifest.open("rb") as stream:
+                data = stream.read(1_000_001)
+            if len(data) > 1_000_000:
+                return False
+            meta = json.loads(data)
+            manifests[manifest] = (
+                isinstance(meta, dict)
+                and meta.get("generator") == "PromptParcel"
+                and isinstance(meta.get("parts"), list)
+            )
+        except (OSError, ValueError, RuntimeError):
+            # Unrelated or unreadable manifests cannot identify a previous export.
+            return False
+    return manifests[manifest]
+
+
+def read_file(path, root, seen, maximum, manifests=None):
     """Return the displayed name, a Markdown block (or None) and a skip reason."""
     label = str(path)
     try:
@@ -145,6 +172,8 @@ def read_file(path, root, seen, maximum):
         canonical = resolved.relative_to(root).as_posix()
         if blocked(canonical) or not resolved.is_file():
             return label, None, "blocked"
+        if manifests is not None and previous_export(resolved, manifests):
+            return label, None, "previous"
         if resolved in seen:
             return label, None, "duplicate"
         seen.add(resolved)
@@ -167,12 +196,13 @@ def read_file(path, root, seen, maximum):
         return label, None, type(exc).__name__
 
 
-def selections(paths, budget, root, measure=utf8_size, multi=False):
+def selections(paths, budget, root, measure=utf8_size, multi=False, *, skip_exports=False):
     used, part, total = 0, 1, 0
     seen = set()
+    manifests = {} if skip_exports else None
     for path in paths:
         maximum = budget if measure == utf8_size else MAX_TOKEN_FILE
-        name, block, reason = read_file(path, root, seen, maximum)
+        name, block, reason = read_file(path, root, seen, maximum, manifests)
         if measure == utf8_size and reason == "too-large":
             reason = "over budget"
         count = measure(block) if block else None
@@ -206,9 +236,9 @@ def pack(paths, budget, root):
         yield Path(item["path"]), block.encode() if block else None, item["status"]
 
 
-def plan(paths, budget, root, measure=utf8_size, multi=False):
+def plan(paths, budget, root, measure=utf8_size, multi=False, *, skip_exports=False):
     files, groups = [], []
-    for item, block in selections(paths, budget, root, measure, multi):
+    for item, block in selections(paths, budget, root, measure, multi, skip_exports=skip_exports):
         files.append(item)
         if block:
             if item["part"] > len(groups):
@@ -278,6 +308,7 @@ def main(argv=None):
             Path.cwd().resolve(),
             measure,
             args.parts is not None,
+            skip_exports=not args.files,
         )
         skipped = [x for x in report["files"] if not x["part"]]
         fail = not bundles or bool(args.strict and skipped)
