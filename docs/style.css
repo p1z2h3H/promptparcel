@@ -402,7 +402,7 @@ input:disabled {
   unicode-bidi: isolate;
 }
 .filename span {
-  color: #767b71;
+  color: #686e65;
   font-weight: 400;
 }
 .file .cost {
@@ -415,7 +415,7 @@ input:disabled {
   color: #73786e;
 }
 .file.off .cost {
-  color: #777b74;
+  color: #686e65;
 }
 .file button {
   color: #969d92;

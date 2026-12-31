@@ -8,6 +8,7 @@ const labels = [...document.querySelectorAll("[data-t]")].map((el) => [
 let zh = new URLSearchParams(location.search).get("lang") === "zh";
 const tr = (en, cn) => (zh ? cn : en);
 const chinese = {
+  saveMd: "保存 .md",
   privacy: "本地运行",
   guide: "使用指南",
   heading: "为下一次提问打包代码",
@@ -201,7 +202,6 @@ function setLang() {
     ["expand", "Full preview", "完整预览"],
     ["prev", "Previous part", "上一份"],
     ["next", "Next part", "下一份"],
-    ["md", "Download current part", "下载当前分包"],
     ["query", "Filter files", "搜索文件"],
     ["close", "Close", "关闭"],
   ])
@@ -391,6 +391,7 @@ function showIndex(n) {
   engine.postMessage({ action: "preview", sequence: seq, index: n });
 }
 function drawFiles() {
+  const restoreId = $("list").contains(document.activeElement) ? document.activeElement.id : "";
   const list = $("list"),
     scroll = list.scrollTop;
   const files = filtered();
@@ -411,6 +412,7 @@ function drawFiles() {
         "已选 " + count + " / " + ready.length,
       );
   $("fileFilter").disabled = !plan?.groups.length && !filtering;
+  $("fileFilter").ariaLabel = $("selected").textContent + " · " + $("fileFilter").title;
   $("fileFilter").setAttribute("aria-pressed", String(filtering));
   $("metric").textContent =
     mode === "tokens" ? tr("Tokens", "Token") : tr("Bytes", "字节");
@@ -459,6 +461,7 @@ function drawFiles() {
       : number(file.tokens) + " tokens / " + number(file.bytes) + " bytes";
     const pin = el("button", "", pinned.has(id) ? "active" : "");
     pin.disabled = !!status;
+    pin.id = "pin-" + id;
     pin.title = pin.ariaLabel =
       (pinned.has(id)
         ? tr("Unpin ", "取消置顶 ")
@@ -501,6 +504,7 @@ function drawFiles() {
       ),
     );
   list.replaceChildren(fragment);
+  if (restoreId) $(restoreId)?.focus({preventScroll: true});
   list.scrollTop = scroll;
   const excluded =
     Object.values(summary).reduce((a, b) => a + b, 0) +
