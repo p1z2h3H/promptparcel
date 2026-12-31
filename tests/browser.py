@@ -126,9 +126,23 @@ def check(page):
     assert not errors, errors
 
 
+def check_guide(page):
+    for filename in ("index.html", "zh.html"):
+        page.goto((ROOT / "docs/token-budget" / filename).as_uri())
+        expect(page.locator(".part")).to_have_count(2, timeout=20000)
+        for cap, sizes in [(800, [703, 255]), (400, [395, 308, 255]), (1600, [958])]:
+            page.locator(f'button[data-budget="{cap}"]').press("Enter")
+            expect(page.locator("progress")).to_have_count(len(sizes))
+            assert page.locator("progress").evaluate_all("els => els.map(e => e.value)") == sizes
+        page.locator('[data-budget="160"]').click()
+        expect(page.locator("#skipped")).to_contain_text("src/geo.ts (169)")
+
+
 if __name__ == "__main__":
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=os.environ.get("PW_EXE"))
         check(browser.new_page())
+        if len(sys.argv) == 1:
+            check_guide(browser.new_page())
         browser.close()
         print("PromptParcel browser checks passed")

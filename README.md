@@ -17,6 +17,8 @@ PromptParcel wraps each file in a Markdown code block, counts the **finished tex
 
 ## Try it in 30 seconds
 
+[Why start a new part with 97 tokens left?](https://p1z2h3h.github.io/promptparcel/token-budget/) Compare four budgets on the same nine files in an interactive example.
+
 1. [Open the sample project](https://p1z2h3h.github.io/promptparcel/). Set the budget to **400 tokens** and watch the parts change.
 2. Pin a file to pack it first, or sort smallest first to fit more files. Toggle **Split into parts** to compare with a single prompt.
 3. Switch parts in the preview. Copy one, download its Markdown or export a ZIP with a size manifest.

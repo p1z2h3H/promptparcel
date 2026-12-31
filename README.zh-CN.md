@@ -10,6 +10,8 @@
 
 ## 先试一下
 
+[还剩 97 个 token，为什么要另起一份？](https://p1z2h3h.github.io/promptparcel/token-budget/zh.html) 在同一组文件上切换四种预算，查看每份包含哪些文件。
+
 1. [打开示例项目](https://p1z2h3h.github.io/promptparcel/?lang=zh)，把每份预算从 800 调到 400，观察分包和占用变化。
 2. 点击图钉优先打包关键文件。也可以从小到大排序，或关闭自动分包，只生成一份。
 3. 切换预览，复制当前分包、下载单份 Markdown，或导出含用量清单的 ZIP。
