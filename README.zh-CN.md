@@ -21,6 +21,14 @@
 
 要求 Python 3.10 或更高版本，字节模式只用标准库。也可直接下载 [promptparcel.py](https://github.com/p1z2h3H/promptparcel/releases/latest/download/promptparcel.py)，执行 `python promptparcel.py --help`。
 
+已安装 [uv](https://docs.astral.sh/uv/) 时，可以在 Git 项目内直接预览分包计划。此命令只在本地列出路径、用量与跳过原因，不写入 Markdown。
+
+```sh
+uvx --from git+https://github.com/p1z2h3H/promptparcel.git@v0.2.1 promptparcel --git --bytes 32000 --parts review --plan
+```
+
+也可使用 pip 安装，再把下面的示例路径换成自己的文件。
+
 ```sh
 python -m pip install git+https://github.com/p1z2h3H/promptparcel.git
 promptparcel --bytes 32000 README.md src/main.py > context.md

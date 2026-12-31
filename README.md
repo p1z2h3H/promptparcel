@@ -28,6 +28,14 @@ The browser app runs the tokenizer in a local worker. After the static assets lo
 
 Python 3.10+. Byte mode uses just the standard library. Git modes require Git.
 
+With [uv](https://docs.astral.sh/uv/), run this inside a Git project to preview the split in bytes. It lists file paths and skip reasons locally without writing Markdown.
+
+```sh
+uvx --from git+https://github.com/p1z2h3H/promptparcel.git@v0.2.1 promptparcel --git --bytes 32000 --parts review --plan
+```
+
+For a regular installation, use pip and replace the sample paths with your own files.
+
 ```sh
 python -m pip install git+https://github.com/p1z2h3H/promptparcel.git
 promptparcel --bytes 32000 README.md src/main.py > context.md
