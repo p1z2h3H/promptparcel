@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "promptparcel"
+version = "0.2.0"
+description = "Pack local source files into budgeted Markdown for LLMs"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [{name = "p1z2h3H"}]
+
+[project.optional-dependencies]
+tokens = ["tiktoken>=0.9,<1"]
+
+[project.urls]
+Homepage = "https://github.com/p1z2h3H/promptparcel"
+Demo = "https://p1z2h3h.github.io/promptparcel/"
+Issues = "https://github.com/p1z2h3H/promptparcel/issues"
+
+[project.scripts]
+promptparcel = "promptparcel:main"
+
+[tool.setuptools]
+py-modules = ["promptparcel"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"

@@ -1,6 +1,7 @@
-from pathlib import Path
 import tempfile
 import unittest
+from pathlib import Path
+
 from promptparcel import pack
 
 
@@ -16,7 +17,7 @@ class TestPack(unittest.TestCase):
         block = next(pack([self.file], 100, self.root))[1]
         self.assertIn(b"````", block)
         self.assertEqual(next(pack([self.file], len(block), self.root))[1], block)
-        self.assertIsNone(next(pack([self.file], len(block)-1, self.root))[1])
+        self.assertIsNone(next(pack([self.file], len(block) - 1, self.root))[1])
 
     def test_skip_and_continue(self):
         big = self.root / "big"
